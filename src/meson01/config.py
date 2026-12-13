@@ -122,3 +122,23 @@ def meson_tiny() -> MesonConfig:
         action_dim=8, state_dim=8, action_horizon=10, num_views=4, history_len=3,
         num_denoise_steps=5, rtc_max_delay=3, tokenizer="byte", execute_horizon=5,
     )
+
+
+def meson_small_libero() -> MesonConfig:
+    """~200M-parameter meson0.1 sized for the LIBERO benchmark (trained from scratch).
+
+    LIBERO: 2 cameras (front "image", "wrist_image") at 256x256 → resized to 224, 8-D state, 7-D end-effector
+    delta actions (padded to 8), 10 Hz. Byte-level text tokenizer (no Gemma weights needed).
+    """
+    backbone = TransformerConfig(width=768, depth=12, num_heads=12, num_kv_heads=4, head_dim=64, mlp_dim=3072,
+                                 sliding_window=None)
+    expert = TransformerConfig(width=512, depth=12, num_heads=12, num_kv_heads=4, head_dim=64, mlp_dim=2048,
+                               cond_dim=512)
+    vision = VisionConfig(image_size=224, patch_size=16, width=384, depth=12, num_heads=6, mlp_dim=1536,
+                          temporal_every=4, tokens_per_image=49)
+    return MesonConfig(
+        backbone=backbone, expert=expert, vision=vision,
+        vocab_size=1024, fast_vocab_size=512, max_text_len=192, max_fast_len=64,
+        action_dim=8, state_dim=8, action_horizon=10, num_views=2, history_len=4, num_subgoal_views=2,
+        control_hz=10.0, rtc_max_delay=2, execute_horizon=5, speed_bin=50, tokenizer="byte",
+    )

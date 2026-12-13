@@ -13,6 +13,7 @@ Repository = "https://github.com/mkchoithani/robotics-model"
 [project.optional-dependencies]
 hf = ["transformers", "sentencepiece", "safetensors"]
 dev = ["pytest"]
+libero = ["pyarrow", "pillow", "huggingface_hub"]
 
 [build-system]
 requires = ["hatchling"]
