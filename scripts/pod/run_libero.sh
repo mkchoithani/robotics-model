@@ -18,7 +18,9 @@ stage(){ echo "$(date -u +%FT%TZ) $*" | tee "$RUN/STATE"; }
 stop_pod(){  # stop (not terminate): the /workspace volume with checkpoints and results is kept
   stage "STOPPING pod ($1)"
   if [ -n "${RUNPOD_POD_ID:-}" ] && [ -n "${RUNPOD_API_KEY:-}" ]; then
-    curl -s -X POST "https://rest.runpod.io/v1/pods/$RUNPOD_POD_ID/stop" -H "Authorization: Bearer $RUNPOD_API_KEY" || true
+    # The pod-scoped key may only stop its own pod; the GraphQL podStop mutation is what it is allowed to call.
+    curl -s https://api.runpod.io/graphql -H 'Content-Type: application/json' -H "Authorization: Bearer $RUNPOD_API_KEY" \
+      -d "{\"query\":\"mutation { podStop(input: {podId: \\\"$RUNPOD_POD_ID\\\"}) { id desiredStatus } }\"}" || true
   else
     echo "no RUNPOD_API_KEY in the pod env: cannot self-stop"
   fi
