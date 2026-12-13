@@ -96,6 +96,19 @@ docs/SPEC.md          module interfaces
 
 Created and maintained by [mkchoithani](https://github.com/mkchoithani).
 
+## How to cite
+
+If meson0.1 helps your learning or research, please cite it:
+
+```bibtex
+@software{meson01,
+  author = {mkchoithani},
+  title  = {meson0.1: a steerable vision-language-action model for education and research},
+  year   = {2026},
+  url    = {https://github.com/mkchoithani/robotics-model}
+}
+```
+
 ## Credits
 
 meson0.1 is an independent, from-scratch educational implementation. Its design follows ideas published in:
