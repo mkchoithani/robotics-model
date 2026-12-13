@@ -8,6 +8,8 @@
 # Everything that must survive a stop lives on the volume: /workspace/{libero,run}. Progress: /workspace/run/STATE,
 # full log: /workspace/run/pipeline.log, final summary: /workspace/run/results.md.
 set -uo pipefail
+# Optional per-run overrides on the volume (survive pod restarts), e.g. STEPS=12000
+[ -f /workspace/OVERRIDES ] && . /workspace/OVERRIDES
 STEPS=${STEPS:-30000}; BATCH=${BATCH:-128}; WORKERS=${WORKERS:-24}; TRIALS=${TRIALS:-10}
 MAX_HOURS=${MAX_HOURS:-8}; SUITES=${SUITES:-"libero_spatial libero_object libero_goal libero_10"}
 OPENPI_PIN=${OPENPI_PIN:-215abfb}
