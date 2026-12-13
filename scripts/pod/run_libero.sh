@@ -28,12 +28,12 @@ stop_pod(){  # stop (not terminate): the /workspace volume with checkpoints and 
 trap 'stop_pod "pipeline exited (status $?)"' EXIT
 
 stage "SETUP"
-export DEBIAN_FRONTEND=noninteractive MUJOCO_GL=egl PYOPENGL_PLATFORM=egl OMP_NUM_THREADS=4
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True DEBIAN_FRONTEND=noninteractive MUJOCO_GL=egl PYOPENGL_PLATFORM=egl OMP_NUM_THREADS=4
 apt-get update -qq && apt-get install -y -qq --no-install-recommends git git-lfs curl ca-certificates build-essential \
   cmake python3-dev python3-venv ffmpeg libegl1 libgl1 libgles2 libglvnd0 libglx0 libegl1-mesa-dev libosmesa6 \
   libglib2.0-0 libsm6 libxext6 libxrender1 > /tmp/apt.log 2>&1 || { tail -20 /tmp/apt.log; exit 1; }
 mkdir -p /usr/share/glvnd/egl_vendor.d
-echo '{ "file_format_version" : "1.0.0", "ICD" : { "library_path" : "libEGL_nvidia.so.0" } }' \
+[ -f /usr/share/glvnd/egl_vendor.d/10_nvidia.json ] || echo '{ "file_format_version" : "1.0.0", "ICD" : { "library_path" : "libEGL_nvidia.so.0" } }' \
   > /usr/share/glvnd/egl_vendor.d/10_nvidia.json
 command -v uv >/dev/null || { python3 -m venv /opt/uvv && /opt/uvv/bin/pip -q install uv && ln -sf /opt/uvv/bin/uv /usr/local/bin/uv; }
 [ -d "$REPO" ] || git clone -q https://github.com/mkchoithani/robotics-model.git "$REPO"

@@ -59,6 +59,7 @@ def main():
     ap.add_argument("--device", default="auto")
     ap.add_argument("--max-episodes", type=int, default=None, help="debug: only the first N episodes")
     ap.add_argument("--resume", default=None)
+    ap.add_argument("--no-grad-ckpt", action="store_true", help="disable gradient checkpointing (needs much more memory)")
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args()
 
@@ -73,7 +74,8 @@ def main():
             resume = str(ckpts[-1])
     tcfg = TrainConfig(steps=args.steps, batch_size=args.batch_size, lr=args.lr, warmup_steps=args.warmup,
                        log_every=args.log_every, save_every=args.save_every, out_dir=args.out, resume=resume,
-                       seed=args.seed, device=args.device, ema_decay=0.999)
+                       seed=args.seed, device=args.device, ema_decay=0.999,
+                       gradient_checkpointing=not args.no_grad_ckpt)
     _, history = train(cfg, loader, tcfg)
     if history:
         first, last = history[0], history[-1]
