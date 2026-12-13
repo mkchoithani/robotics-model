@@ -1,0 +1,26 @@
+meson0.1 — Non-Commercial Educational License
+
+Copyright (c) 2026 mkchoithani (https://github.com/mkchoithani)
+
+Permission is granted, free of charge, to any person obtaining a copy of this software and associated
+documentation (the "Software"), to use, copy, modify, and share the Software, subject to these conditions:
+
+1. Non-commercial use only. The Software may be used only for education, personal learning, and
+   non-commercial research. Any use intended for or directed toward commercial advantage or monetary
+   compensation, including use in or with a commercial product or service, is not permitted.
+
+2. Attribution. This notice and the Credits section of README.md must be kept in all copies or
+   substantial portions of the Software.
+
+3. Third-party components. Pretrained model weights, datasets, and other third-party materials that may
+   be used with the Software (for example Gemma or SigLIP weights) are governed by their own licenses,
+   which you must follow separately.
+
+4. No safety guarantee. The Software is not certified for controlling physical robots. You are solely
+   responsible for any hardware you operate with it and for the safety of people and property around it.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
