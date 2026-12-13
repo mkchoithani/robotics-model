@@ -40,7 +40,7 @@ def build_loader(cfg, data_root, batch_size, seed, num_workers, out_dir=None, ma
     dataset = MesonDataset(ds, builder, num_samples=10_000_000, seed=seed, p_high_level=0.0)
     loader = torch.utils.data.DataLoader(
         dataset, batch_size=batch_size, shuffle=True, collate_fn=collate, num_workers=num_workers,
-        drop_last=True, persistent_workers=num_workers > 0, prefetch_factor=4 if num_workers > 0 else None,
+        drop_last=True, persistent_workers=num_workers > 0, prefetch_factor=2 if num_workers > 0 else None,
         generator=torch.Generator().manual_seed(seed))
     return loader, ds, speeds
 
