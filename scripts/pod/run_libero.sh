@@ -80,13 +80,21 @@ stage "EVAL ($TRIALS trials/task: $SUITES)"
 $PY "$REPO/scripts/serve_libero.py" --run "$RUN" --port 8000 > "$RUN/server.log" 2>&1 &
 SERVER=$!
 for _ in $(seq 120); do (echo > /dev/tcp/127.0.0.1/8000) 2>/dev/null && break; sleep 2; done
+# MuJoCo rendering: software (OSMesa) by default. GPU EGL rendering hung on env.reset on H100 hosts.
+# The suites run in parallel (one simulator process each; the policy server batches nothing, it just serves).
+EVAL_GL=${EVAL_GL:-osmesa}
+PIDS=""
 for SUITE in $SUITES; do
-  OUT=$RUN/eval/$SUITE; [ -f "$OUT/done" ] && continue; mkdir -p "$OUT/videos"
-  ( cd "$OPENPI" && source examples/libero/.venv/bin/activate && export PYTHONPATH=$OPENPI/third_party/libero &&
+  OUT=$RUN/eval/$SUITE; [ -f "$OUT/done" ] && continue; rm -rf "$OUT"; mkdir -p "$OUT/videos"
+  ( cd "$OPENPI" && source examples/libero/.venv/bin/activate && export PYTHONPATH=$OPENPI/third_party/libero \
+      MUJOCO_GL=$EVAL_GL PYOPENGL_PLATFORM=$EVAL_GL &&
     python examples/libero/main.py --args.task-suite-name "$SUITE" --args.num-trials-per-task "$TRIALS" \
-      --args.video-out-path "$OUT/videos" > "$OUT/eval.log" 2>&1 ) && touch "$OUT/done"
-  grep -E "Total success rate" "$OUT/eval.log" | tail -1
+      --args.video-out-path "$OUT/videos" > "$OUT/eval.log" 2>&1; echo "exit=$?" >> "$OUT/eval.log"
+    grep -q "Total success rate" "$OUT/eval.log" && touch "$OUT/done" ) &
+  PIDS="$PIDS $!"
 done
+for P in $PIDS; do wait "$P"; done
+for SUITE in $SUITES; do echo "$SUITE: $(grep -a 'Total success rate' "$RUN/eval/$SUITE/eval.log" | tail -1)"; done
 kill $SERVER 2>/dev/null
 
 stage "RESULTS"
