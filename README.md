@@ -51,7 +51,7 @@ uv pip install --python .venv/bin/python -e ".[dev]"
 .venv/bin/python scripts/train.py --config tiny --steps 300 --batch-size 8 --device cpu --out-dir checkpoints/tiny
 ```
 
-The test suite (107 tests) runs in about 8 seconds on a laptop CPU. The tiny training run uses a built-in
+The test suite (109 tests) runs in about 8 seconds on a laptop CPU. The tiny training run uses a built-in
 synthetic dataset of moving shapes, so you can watch every loss go down without downloading anything.
 
 ## Measured on one NVIDIA H100 (80 GB), random weights
@@ -64,6 +64,33 @@ synthetic dataset of moving shapes, so you can watch every loss go down without 
 | Training step, batch 8, 3 cameras × 6 history frames + 3 subgoals, gradient checkpointing | 5.0 s, 66 GB peak (weights and gradients only, no optimizer state) |
 
 Benchmarks: `scripts/bench_full.py`, `scripts/bench_compile.py`, `scripts/profile_infer.py`.
+
+## LIBERO results (199M model, trained from scratch)
+
+A first end-to-end check on the [LIBERO](https://libero-project.github.io) simulation benchmark: the
+`meson_small_libero()` configuration (199M parameters, byte-level tokenizer, no pretrained weights) trained on the
+public LeRobot copy of the LIBERO demonstrations, then tested in the LIBERO simulator through openpi's evaluation client.
+
+| Suite | What it tests | Success (100 attempts) |
+|---|---|---|
+| libero_object | picking the right object | **90%** |
+| libero_goal | different goals in the same scene | **77%** |
+| libero_spatial | following spatial instructions | **76%** |
+| libero_10 | long, multi-step tasks | **40%** |
+| **Average** | | **70.75%** |
+
+Training: 12,000 steps at batch 128 on one H100 (about 4.3 hours); total loss 9.20 → 0.75, action (flow) loss
+1.71 → 0.055. Evaluation: 10 attempts for each of the 40 tasks, episode metadata prompting (speed = 15th percentile
+of the task's demo lengths), no history frames, no subgoal images.
+
+For scale: large models pretrained on thousands of hours of robot data report about 92–99% per suite (openpi lists π0.5 at 98.8% spatial, 98.2% object, 98.0% goal, 92.4% libero_10). This
+run is small, short and starts from zero; it shows the whole pipeline works, not a ceiling.
+
+```bash
+python scripts/train_libero.py --data <libero_dir> --out <run_dir> --steps 12000 --batch-size 128
+python scripts/serve_libero.py --run <run_dir>    # then run openpi's examples/libero/main.py against port 8000
+```
+`scripts/pod/run_libero.sh` runs the whole pipeline unattended on a fresh GPU machine.
 
 ## Project layout
 

@@ -2,7 +2,7 @@
 
 Everything a new session needs to continue this project. Read this first, then `STATUS.md`,
 `docs/DESIGN_NOTES.md` (what the source paper specifies) and `docs/SPEC.md` (module interfaces).
-Last updated: 2026-12-15.
+Last updated: 2026-12-15 (after the LIBERO run finished).
 
 ## 1. What this project is
 
@@ -47,9 +47,9 @@ tests/                     109 tests, ~8 s on CPU:  python -m pytest tests -q
 - First LIBERO run (meson_small_libero, 199M, from scratch, byte tokenizer, so no Gemma terms):
   - data: Hugging Face `physical-intelligence/libero` (CC-BY-4.0): 1,693 demos, 40 tasks, 10 Hz, 2 cameras.
   - training: 12,000 steps, batch 128, one H100, ~4.3 h. Total loss 9.20 → 0.75, flow (action) loss 1.71 → 0.055.
-  - simulator evaluation (openpi LIBERO client, 10 trials per task, 4 suites in parallel) — interim at 205 of 400
-    attempts: libero_object 89%, libero_spatial 82%, libero_goal 78%, libero_10 46% (79% overall).
-    The run finished, but the final numbers have not been read yet (see section 5).
+  - simulator evaluation (openpi LIBERO client, 10 trials per task, 400 attempts): libero_object 90%,
+    libero_goal 77%, libero_spatial 76%, libero_10 40% — average 70.75%. (π0.5, pretrained on 10k+ hours, reports
+    92–99% per suite.)
 
 ## 4. Lessons learned (avoid repeating these)
 
@@ -66,21 +66,13 @@ tests/                     109 tests, ~8 s on CPU:  python -m pytest tests -q
 
 ## 5. What is pending
 
-The trained model (`/workspace/run/last.pt`, 3.2 GB incl. optimizer + EMA; also `step_7500.pt`, `step_10000.pt`),
-`norm_stats.json`, `task_speeds.json`, `log.jsonl`, `results.md`, `results.json`, `eval/<suite>/eval.log` and robot
-videos are on the volume of the user's stopped cloud GPU machine (the user knows which one). As of 2026-12-15 it could
-not restart because its host's GPU was in use by someone else; the volume still incurs a small storage charge.
-
-1. Start that machine (or start it without a GPU from the provider's console, if offered) and turn off its auto-run
-   first (`rm /workspace/AUTOSTART`, and kill the pipeline with SIGKILL by PID so its exit trap does not stop the
-   machine).
-2. Read the final scores (`/workspace/run/results.md`; per-suite `eval/*/eval.log`).
-3. Copy the model (also a slim EMA-weights-only version), results and logs to the user's Mac; verify checksums.
-4. Add a LIBERO section with the final scores to README.md, update STATUS.md and the one-page slide deck, push.
-5. Only after the copy is verified: terminate (delete) the machine so the storage charge stops.
-
-The user pre-approved steps 1–5 for finishing this run. Anything else (new machines, new training, other spending)
-needs their explicit OK.
+- The final model and all results were copied to the user's Mac, in `~/Documents/meson0.1-backup/`
+  (`model/last.pt`, 3.2 GB incl. optimizer + EMA; `results/` with scores, logs, norm stats, task speeds, eval logs,
+  robot videos and `SHA256SUMS`). The results files were verified against the checksums.
+- Still to do: verify `model/last.pt` against `results/SHA256SUMS`; make a slim EMA-weights-only copy; then delete
+  the cloud GPU machine that trained it (the user knows which one) so its storage charge stops. The user
+  pre-approved deleting it once the copy is verified.
+- README.md and STATUS.md have the final scores; the one-page slide deck shows 70.75%.
 
 ## 6. Possible next steps (discussed, not started)
 
