@@ -64,15 +64,14 @@ tests/                     109 tests, ~8 s on CPU:  python -m pytest tests -q
 - Never `pkill -f <pattern>` inside a remote shell whose own command line contains the pattern — it kills itself.
 - A stopped GPU machine can only restart on its original host; if that host's GPU is rented, it cannot start.
 
-## 5. What is pending
+## 5. State of the LIBERO run: finished
 
-- The final model and all results were copied to the user's Mac, in `~/Documents/meson0.1-backup/`
-  (`model/last.pt`, 3.2 GB incl. optimizer + EMA; `results/` with scores, logs, norm stats, task speeds, eval logs,
-  robot videos and `SHA256SUMS`). The results files were verified against the checksums.
-- Still to do: verify `model/last.pt` against `results/SHA256SUMS`; make a slim EMA-weights-only copy; then delete
-  the cloud GPU machine that trained it (the user knows which one) so its storage charge stops. The user
-  pre-approved deleting it once the copy is verified.
-- README.md and STATUS.md have the final scores; the one-page slide deck shows 70.75%.
+- The final model and all results are on the user's Mac in `~/Documents/meson0.1-backup/` (outside the repo):
+  `model/last.pt` (3.2 GB: weights + optimizer + EMA, step 12,000), `model/meson01_small_libero_ema_bf16.pt`
+  (398 MB: EMA weights in bfloat16 + config, for inference), and `results/` (scores, training log, norm stats, task
+  speeds, eval logs, robot videos, `SHA256SUMS`). Every file was verified against the training machine's checksums.
+- The cloud GPU machine that trained it has been deleted; nothing is billing for this project.
+- To serve the model: `python scripts/serve_libero.py --run <dir with last.pt, norm_stats.json, task_speeds.json>`.
 
 ## 6. Possible next steps (discussed, not started)
 
